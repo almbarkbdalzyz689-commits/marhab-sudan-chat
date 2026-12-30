@@ -31,16 +31,13 @@
   // DOM Elements
   const authScreen = document.getElementById('auth-screen');
   const appShell = document.getElementById('app-shell');
-  const phoneForm = document.getElementById('phone-form');
-  const otpForm = document.getElementById('otp-form');
-  const phoneInput = document.getElementById('phone-input');
-  const otpInput = document.getElementById('otp-input');
+  const googleOauthBtn = document.getElementById('google-oauth-btn');
+  const googleDivider = document.getElementById('google-divider');
+  const googleQuickForm = document.getElementById('google-quick-form');
+  const emailInput = document.getElementById('email-input');
   const nameInput = document.getElementById('name-input');
   const cityInput = document.getElementById('city-input');
-  const newUserFields = document.getElementById('new-user-fields');
-  const demoOtpNotice = document.getElementById('demo-otp-notice');
-  const phoneError = document.getElementById('phone-error');
-  const otpError = document.getElementById('otp-error');
+  const authError = document.getElementById('auth-error');
 
   const myAvatar = document.getElementById('my-avatar');
   const myName = document.getElementById('my-name');
@@ -74,6 +71,14 @@
   initDataSaver();
   initEmojiPicker();
   bindEvents();
+  checkAuthConfig();
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const oauthUid = urlParams.get('uid');
+  if (oauthUid) {
+    localStorage.setItem(SESSION_KEY, oauthUid);
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
 
   const savedUserId = localStorage.getItem(SESSION_KEY);
   if (savedUserId) {
@@ -109,12 +114,10 @@
   }
 
   function bindEvents() {
-    phoneForm.addEventListener('submit', handleRequestOtp);
-    otpForm.addEventListener('submit', handleVerifyOtp);
-    document.getElementById('back-to-phone-btn').addEventListener('click', () => {
-      otpForm.hidden = true;
-      phoneForm.hidden = false;
-      otpError.hidden = true;
+    googleQuickForm.addEventListener('submit', handleGoogleQuickLogin);
+    googleOauthBtn.addEventListener('click', () => {
+      const client = isNative ? 'apk' : 'web';
+      window.location.href = `${API_BASE}/auth/google?client=${client}`;
     });
 
     document.getElementById('theme-toggle-btn').addEventListener('click', () => {
@@ -269,100 +272,47 @@
   }
 
   // --- Auth Handlers ---
-  async function handleRequestOtp(e) {
-    e.preventDefault();
-    phoneError.hidden = true;
-    const rawPhone = phoneInput.value.trim();
-
+  async function checkAuthConfig() {
     try {
-      let data = null;
-      let ok = false;
-      try {
-        const res = await fetch(API_BASE + '/api/auth/request-otp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone: rawPhone })
-        });
-        if (res.status !== 403) {
-          data = await res.json();
-          ok = res.ok;
-        }
-      } catch {
-        // Fallback to Socket.IO below
+      const res = await fetch(`${API_BASE}/api/auth/config`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.googleEnabled) {
+        googleOauthBtn.hidden = false;
+        googleDivider.hidden = false;
       }
-
-      if (!data) {
-        data = await emitWithAck('auth:request_otp', { phone: rawPhone });
-        ok = Boolean(data && data.ok);
-      }
-
-      if (!ok) {
-        phoneError.textContent = data?.error || 'حدث خطأ';
-        phoneError.hidden = false;
-        return;
-      }
-
-      pendingPhone = data.phone;
-      phoneForm.hidden = true;
-      otpForm.hidden = false;
-      newUserFields.hidden = data.isExistingUser;
-      if (data.whatsappSent) {
-        demoOtpNotice.textContent = `الشبكة: ${data.carrier} • تم إرسال رمز التحقق عبر واتساب إلى ${data.phone}`;
-        otpInput.value = '';
-      } else {
-        demoOtpNotice.textContent = `الشبكة: ${data.carrier} • وضع التجربة (أضف مفاتيح واتساب للإرسال الحقيقي) • الرمز: ${data.demoOtp}`;
-        otpInput.value = data.demoOtp;
-      }
-      otpInput.focus();
     } catch {
-      phoneError.textContent = 'تعذر الاتصال بالخادم';
-      phoneError.hidden = false;
+      // Ignore if offline or server waking up
     }
   }
 
-  async function handleVerifyOtp(e) {
+  async function handleGoogleQuickLogin(e) {
     e.preventDefault();
-    otpError.hidden = true;
+    authError.hidden = true;
     const payload = {
-      phone: pendingPhone,
-      otp: otpInput.value.trim(),
+      email: emailInput.value.trim(),
       name: nameInput.value.trim(),
       city: cityInput.value
     };
 
     try {
-      let data = null;
-      let ok = false;
-      try {
-        const res = await fetch(API_BASE + '/api/auth/verify-otp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (res.status !== 403) {
-          data = await res.json();
-          ok = res.ok;
-        }
-      } catch {
-        // Fallback to Socket.IO below
-      }
-
-      if (!data) {
-        data = await emitWithAck('auth:verify_otp', payload);
-        ok = Boolean(data && data.ok);
-      }
-
-      if (!ok) {
-        otpError.textContent = data?.error || 'رمز التحقق غير صحيح';
-        otpError.hidden = false;
+      const res = await fetch(API_BASE + '/api/auth/google-quick', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        authError.textContent = data?.error || 'حدث خطأ أثناء تسجيل الدخول';
+        authError.hidden = false;
         return;
       }
 
       localStorage.setItem(SESSION_KEY, data.user.id);
       await bootstrapApp(data.user.id);
     } catch {
-      otpError.textContent = 'تعذر التحقق من الرمز';
-      otpError.hidden = false;
+      authError.textContent = 'تعذر الاتصال بالخادم (تأكد من الإنترنت أو انتظر ثواني إذا كان السيرفر في وضع السكون)';
+      authError.hidden = false;
     }
   }
 

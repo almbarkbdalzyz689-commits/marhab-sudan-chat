@@ -116,6 +116,103 @@ async function sendWhatsAppOtp(normalizedPhone, otp) {
 
 // --- REST APIs ---
 
+app.get('/api/auth/config', (req, res) => {
+  res.json({
+    googleEnabled: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)
+  });
+});
+
+app.get('/auth/google', (req, res) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  if (!clientId || !clientSecret) {
+    return res.status(400).send('Google OAuth is not configured on the server.');
+  }
+
+  const baseUrl = process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`;
+  const redirectUri = `${baseUrl}/auth/google/callback`;
+  const state = req.query.client === 'apk' ? 'apk' : 'web';
+
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: 'openid email profile',
+    access_type: 'online',
+    prompt: 'select_account',
+    state
+  });
+
+  res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+});
+
+app.get('/auth/google/callback', async (req, res) => {
+  const { code, state } = req.query;
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  if (!code || !clientId || !clientSecret) {
+    return res.redirect('/?auth_error=google_failed');
+  }
+
+  try {
+    const baseUrl = process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`;
+    const redirectUri = `${baseUrl}/auth/google/callback`;
+
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code: String(code),
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: redirectUri,
+        grant_type: 'authorization_code'
+      })
+    });
+
+    const tokenData = await tokenRes.json();
+    if (!tokenData.access_token) {
+      return res.redirect('/?auth_error=google_token_failed');
+    }
+
+    const profileRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` }
+    });
+    const profile = await profileRes.json();
+
+    const user = store.upsertGoogleUser({
+      googleId: profile.sub,
+      email: profile.email,
+      name: profile.name,
+      picture: profile.picture
+    });
+
+    if (state === 'apk') {
+      return res.redirect(`sd.marhab.chat://auth?uid=${encodeURIComponent(user.id)}`);
+    }
+    return res.redirect(`/?uid=${encodeURIComponent(user.id)}`);
+  } catch (err) {
+    console.error('Google OAuth callback error:', err);
+    return res.redirect('/?auth_error=google_exception');
+  }
+});
+
+app.post('/api/auth/google-quick', (req, res) => {
+  const { email, name, city } = req.body;
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return res.status(400).json({ error: 'يرجى إدخال بريد إلكتروني صحيح (مثال: name@gmail.com)' });
+  }
+
+  const user = store.upsertGoogleUser({
+    email: cleanEmail,
+    name: name?.trim() || undefined,
+    city: city?.trim() || 'الخرطوم'
+  });
+
+  res.json({ ok: true, user });
+});
+
 app.post('/api/auth/request-otp', async (req, res) => {
   const normalized = normalizeSudanPhone(req.body.phone);
   if (!normalized) {

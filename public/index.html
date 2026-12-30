@@ -28,49 +28,33 @@
         </div>
       </div>
 
-      <!-- Step 1: Phone Input -->
-      <form id="phone-form" class="auth-form">
-        <label for="phone-input" class="field-label">رقم الهاتف السوداني</label>
-        <div class="phone-input-wrap" dir="ltr">
-          <span class="country-prefix">
-            <span class="sd-flag" aria-hidden="true">🇸🇩</span>
-            <span>+249</span>
-          </span>
+      <!-- Google Account Sign-In -->
+      <div class="auth-form">
+        <button type="button" id="google-oauth-btn" class="btn-google" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.08.72-2.46 1.15-4.22 1.15-3.24 0-5.99-2.19-6.97-5.13H1.01v3.14C3.05 21.2 7.21 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.03 14.01c-.25-.74-.39-1.53-.39-2.34s.14-1.6.39-2.34V6.19H1.01C.37 7.47 0 8.9 0 10.67s.37 3.2 1.01 4.48l4.02-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.8 1.01 6.86l4.02 3.14C6.01 6.94 8.76 4.75 12 4.75z"/>
+          </svg>
+          <span>المتابعة بحساب Google</span>
+        </button>
+
+        <div id="google-divider" class="auth-divider" hidden><span>أو عبر البريد الإلكتروني</span></div>
+
+        <form id="google-quick-form" class="auth-form">
+          <label for="email-input" class="field-label">بريد حساب Google (Gmail)</label>
           <input
-            id="phone-input"
-            type="tel"
-            inputmode="numeric"
-            placeholder="91 234 5678"
-            autocomplete="tel-national"
+            id="email-input"
+            type="email"
+            placeholder="name@gmail.com"
+            dir="ltr"
+            autocomplete="email"
             required
           />
-        </div>
-        <p class="field-hint">يدعم أرقام زين، إم تي إن، وسوداني (مثال: 0912345678)</p>
-        <div id="phone-error" class="form-error" role="alert" hidden></div>
-        <button type="submit" id="request-otp-btn" class="btn btn-primary btn-full">
-          متابعة وإرسال رمز التحقق
-        </button>
-      </form>
 
-      <!-- Step 2: OTP & Profile -->
-      <form id="otp-form" class="auth-form" hidden>
-        <div id="demo-otp-notice" class="demo-notice" role="status"></div>
-
-        <label for="otp-input" class="field-label">رمز التحقق (4 أرقام)</label>
-        <input
-          id="otp-input"
-          type="text"
-          inputmode="numeric"
-          maxlength="4"
-          placeholder="••••"
-          class="otp-input"
-          dir="ltr"
-          required
-        />
-
-        <div id="new-user-fields">
           <label for="name-input" class="field-label">الاسم الكامل</label>
-          <input id="name-input" type="text" placeholder="مثال: محمد إبراهيم" maxlength="40" />
+          <input id="name-input" type="text" placeholder="مثال: محمد إبراهيم" maxlength="40" required />
 
           <label for="city-input" class="field-label">المدينة / الولاية</label>
           <select id="city-input">
@@ -87,15 +71,14 @@
             <option value="دنقلا">دنقلا</option>
             <option value="خارج السودان">خارج السودان</option>
           </select>
-        </div>
 
-        <div id="otp-error" class="form-error" role="alert" hidden></div>
+          <div id="auth-error" class="form-error" role="alert" hidden></div>
 
-        <div class="auth-actions">
-          <button type="submit" id="verify-otp-btn" class="btn btn-primary">دخول إلى مرحب</button>
-          <button type="button" id="back-to-phone-btn" class="btn btn-ghost">تغيير الرقم</button>
-        </div>
-      </form>
+          <button type="submit" id="google-quick-btn" class="btn btn-primary btn-full">
+            دخول بحساب Google
+          </button>
+        </form>
+      </div>
 
       <footer class="auth-footer">
         <span>خفيف على البيانات • مكالمات مشفرة • واجهة عربية</span>
