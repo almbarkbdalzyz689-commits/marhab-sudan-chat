@@ -289,6 +289,11 @@
   async function handleGoogleQuickLogin(e) {
     e.preventDefault();
     authError.hidden = true;
+    const btn = document.getElementById('google-quick-btn');
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'جاري الدخول...';
+
     const payload = {
       email: emailInput.value.trim(),
       name: nameInput.value.trim(),
@@ -313,13 +318,16 @@
     } catch {
       authError.textContent = 'تعذر الاتصال بالخادم (تأكد من الإنترنت أو انتظر ثواني إذا كان السيرفر في وضع السكون)';
       authError.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
     }
   }
 
   // --- App Bootstrap ---
   async function bootstrapApp(userId) {
     try {
-      const res = await fetch(`/api/bootstrap/${userId}`);
+      const res = await fetch(`${API_BASE}/api/bootstrap/${userId}`);
       if (!res.ok) {
         localStorage.removeItem(SESSION_KEY);
         return;
@@ -502,7 +510,7 @@
 
     renderChatList();
 
-    const res = await fetch(`/api/messages/${encodeURIComponent(chatId)}`);
+    const res = await fetch(`${API_BASE}/api/messages/${encodeURIComponent(chatId)}`);
     const data = await res.json();
     activeMessages = data.messages || [];
     renderMessages();
@@ -757,7 +765,7 @@
     const about = document.getElementById('profile-about-input').value.trim();
     const city = document.getElementById('profile-city-input').value.trim();
 
-    const res = await fetch(`/api/profile/${currentUser.id}`, {
+    const res = await fetch(`${API_BASE}/api/profile/${currentUser.id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, about, city })
