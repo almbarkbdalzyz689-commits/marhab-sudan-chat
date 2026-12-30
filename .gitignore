@@ -1,0 +1,9 @@
+node_modules/
+data/
+marhab.apk
+public/marhab.apk
+android/.gradle/
+android/app/build/
+android/build/
+android/capacitor-cordova-android-plugins/build/
+.DS_Store

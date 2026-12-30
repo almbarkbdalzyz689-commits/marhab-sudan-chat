@@ -1,0 +1,25 @@
+{
+  "name": "marhab-chat",
+  "version": "1.0.0",
+  "description": "تطبيق مرحب - تطبيق مراسلة فورية ومكالمات مخصص للسودان",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "sudan",
+    "chat",
+    "whatsapp",
+    "webrtc",
+    "arabic"
+  ],
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^8.7.2",
+    "@capacitor/core": "^9.2.1",
+    "express": "^5.0.0",
+    "socket.io": "^4.8.0"
+  }
+}

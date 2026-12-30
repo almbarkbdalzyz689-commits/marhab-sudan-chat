@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مرحب — تطبيق التواصل الفوري للسودان</title>
+  <meta name="description" content="مرحب: تطبيق مراسلة فورية ومكالمات صوتية ومرئية ومجموعات مخصص للسودان برقم الهاتف +249." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 4C12.95 4 4 12.28 4 22.5c0 4.2 1.52 8.07 4.08 11.17L6 43l9.88-2.62C18.37 41.42 21.12 42 24 42c11.05 0 20-8.28 20-18.5S35.05 4 24 4z' fill='%230b5d4b'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Auth Screen -->
+  <main id="auth-screen" class="auth-screen">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <div class="auth-brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
+            <path d="M24 4C12.95 4 4 12.28 4 22.5c0 4.2 1.52 8.07 4.08 11.17L6 43l9.88-2.62C18.37 41.42 21.12 42 24 42c11.05 0 20-8.28 20-18.5S35.05 4 24 4z" fill="currentColor"/>
+            <path d="M15 22.5c0-1.5 1.2-2.7 2.7-2.7s2.7 1.2 2.7 2.7-1.2 2.7-2.7 2.7-2.7-1.2-2.7-2.7zm6.3 0c0-1.5 1.2-2.7 2.7-2.7s2.7 1.2 2.7 2.7-1.2 2.7-2.7 2.7-2.7-1.2-2.7-2.7zm6.3 0c0-1.5 1.2-2.7 2.7-2.7s2.7 1.2 2.7 2.7-1.2 2.7-2.7 2.7-2.7-1.2-2.7-2.7z" fill="#fff"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="auth-title">مرحب</h1>
+          <p class="auth-subtitle">تواصل السودان السريع والآمن</p>
+        </div>
+      </div>
+
+      <!-- Step 1: Phone Input -->
+      <form id="phone-form" class="auth-form">
+        <label for="phone-input" class="field-label">رقم الهاتف السوداني</label>
+        <div class="phone-input-wrap" dir="ltr">
+          <span class="country-prefix">
+            <span class="sd-flag" aria-hidden="true">🇸🇩</span>
+            <span>+249</span>
+          </span>
+          <input
+            id="phone-input"
+            type="tel"
+            inputmode="numeric"
+            placeholder="91 234 5678"
+            autocomplete="tel-national"
+            required
+          />
+        </div>
+        <p class="field-hint">يدعم أرقام زين، إم تي إن، وسوداني (مثال: 0912345678)</p>
+        <div id="phone-error" class="form-error" role="alert" hidden></div>
+        <button type="submit" id="request-otp-btn" class="btn btn-primary btn-full">
+          متابعة وإرسال رمز التحقق
+        </button>
+      </form>
+
+      <!-- Step 2: OTP & Profile -->
+      <form id="otp-form" class="auth-form" hidden>
+        <div id="demo-otp-notice" class="demo-notice" role="status"></div>
+
+        <label for="otp-input" class="field-label">رمز التحقق (4 أرقام)</label>
+        <input
+          id="otp-input"
+          type="text"
+          inputmode="numeric"
+          maxlength="4"
+          placeholder="••••"
+          class="otp-input"
+          dir="ltr"
+          required
+        />
+
+        <div id="new-user-fields">
+          <label for="name-input" class="field-label">الاسم الكامل</label>
+          <input id="name-input" type="text" placeholder="مثال: محمد إبراهيم" maxlength="40" />
+
+          <label for="city-input" class="field-label">المدينة / الولاية</label>
+          <select id="city-input">
+            <option value="الخرطوم">الخرطوم</option>
+            <option value="أم درمان">أم درمان</option>
+            <option value="الخرطوم بحري">الخرطوم بحري</option>
+            <option value="ود مدني">ود مدني</option>
+            <option value="بورتسودان">بورتسودان</option>
+            <option value="عطبرة">عطبرة</option>
+            <option value="الأبيض">الأبيض</option>
+            <option value="نيالا">نيالا</option>
+            <option value="كسلا">كسلا</option>
+            <option value="القضارف">القضارف</option>
+            <option value="دنقلا">دنقلا</option>
+            <option value="خارج السودان">خارج السودان</option>
+          </select>
+        </div>
+
+        <div id="otp-error" class="form-error" role="alert" hidden></div>
+
+        <div class="auth-actions">
+          <button type="submit" id="verify-otp-btn" class="btn btn-primary">دخول إلى مرحب</button>
+          <button type="button" id="back-to-phone-btn" class="btn btn-ghost">تغيير الرقم</button>
+        </div>
+      </form>
+
+      <footer class="auth-footer">
+        <span>خفيف على البيانات • مكالمات مشفرة • واجهة عربية</span>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Main Messenger Workspace -->
+  <div id="app-shell" class="app-shell" hidden>
+    <!-- Sidebar (Chat List) -->
+    <aside id="sidebar" class="sidebar" aria-label="قائمة المحادثات">
+      <header class="sidebar-header">
+        <button id="profile-btn" class="user-profile-trigger" title="تعديل الملف الشخصي">
+          <div id="my-avatar" class="avatar">م</div>
+          <div class="user-meta">
+            <span id="my-name" class="user-name">المستخدم</span>
+            <span id="my-phone" class="user-phone" dir="ltr">+249</span>
+          </div>
+        </button>
+
+        <div class="header-actions">
+          <button id="data-saver-btn" class="icon-btn" title="وضع توفير البيانات للإنترنت الضعيف" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+          </button>
+          <button id="new-group-btn" class="icon-btn" title="إنشاء مجموعة جديدة">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </button>
+          <button id="theme-toggle-btn" class="icon-btn" title="تبديل الوضع الليلي">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+          <button id="logout-btn" class="icon-btn" title="تسجيل الخروج">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="data-saver-banner" class="data-saver-banner" hidden>
+        <span>⚡ وضع توفير البيانات مفعّل — تحميل الصور عند الطلب</span>
+      </div>
+
+      <div class="search-bar-wrap">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="chat-search" type="search" placeholder="ابحث عن محادثة أو مجموعة..." />
+        </div>
+      </div>
+
+      <div class="filter-pills" role="tablist">
+        <button class="pill active" data-filter="all" role="tab">الكل</button>
+        <button class="pill" data-filter="unread" role="tab">غير مقروء</button>
+        <button class="pill" data-filter="groups" role="tab">المجموعات</button>
+      </div>
+
+      <div id="chat-list" class="chat-list" role="list"></div>
+    </aside>
+
+    <!-- Chat Workspace -->
+    <section id="chat-pane" class="chat-pane">
+      <!-- Empty State -->
+      <div id="empty-chat-state" class="empty-chat-state">
+        <div class="empty-card">
+          <div class="empty-icon" aria-hidden="true">🇸🇩</div>
+          <h2>أهلاً بك في مرحب</h2>
+          <p>اختر محادثة من القائمة الجانبية للبدء في إرسال الرسائل النصية والصوتية أو إجراء مكالمة صوتية ومرئية.</p>
+          <div class="empty-tips">
+            <span>✓ أرقام السودان (+249)</span>
+            <span>✓ رسائل صوتية ومجموعات</span>
+            <span>✓ مكالمات WebRTC فورية</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Chat -->
+      <div id="active-chat" class="active-chat" hidden>
+        <header class="chat-header">
+          <div class="chat-header-info">
+            <button id="mobile-back-btn" class="icon-btn mobile-only" title="العودة للمحادثات">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <div id="peer-avatar" class="avatar">أ</div>
+            <div class="peer-details">
+              <h2 id="peer-name" class="peer-name">اسم المحادثة</h2>
+              <p id="peer-status" class="peer-status">متصل الآن</p>
+            </div>
+          </div>
+
+          <div class="chat-header-actions">
+            <button id="voice-call-btn" class="icon-btn call-action-btn" title="مكالمة صوتية">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </button>
+            <button id="video-call-btn" class="icon-btn call-action-btn" title="مكالمة فيديو">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="23 7 16 12 23 17 23 7"/>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div id="messages-container" class="messages-container" aria-live="polite"></div>
+
+        <!-- Reply Preview Bar -->
+        <div id="reply-preview" class="reply-preview" hidden>
+          <div class="reply-preview-content">
+            <span id="reply-preview-sender" class="reply-sender"></span>
+            <span id="reply-preview-text" class="reply-text"></span>
+          </div>
+          <button id="cancel-reply-btn" class="icon-btn" title="إلغاء الرد">✕</button>
+        </div>
+
+        <!-- Emoji Picker -->
+        <div id="emoji-picker" class="emoji-picker" hidden></div>
+
+        <!-- Composer -->
+        <footer class="composer-bar">
+          <button id="emoji-btn" class="icon-btn" title="إضافة رمز تعبيري">😊</button>
+
+          <label class="icon-btn attach-label" title="إرسال صورة">
+            <input id="image-input" type="file" accept="image/*" hidden />
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </label>
+
+          <!-- Normal text input -->
+          <div id="text-input-wrap" class="text-input-wrap">
+            <textarea id="message-input" rows="1" placeholder="اكتب رسالة..."></textarea>
+          </div>
+
+          <!-- Voice recording bar -->
+          <div id="recording-bar" class="recording-bar" hidden>
+            <span class="rec-dot"></span>
+            <span id="rec-timer" class="rec-timer" dir="ltr">00:00</span>
+            <span class="rec-label">جاري تسجيل رسالة صوتية...</span>
+            <button id="cancel-rec-btn" class="btn-text-danger" type="button">إلغاء</button>
+          </div>
+
+          <button id="voice-btn" class="icon-btn voice-btn" title="تسجيل رسالة صوتية">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </button>
+
+          <button id="send-btn" class="send-btn" title="إرسال" hidden>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+          </button>
+        </footer>
+      </div>
+    </section>
+  </div>
+
+  <!-- New Group Modal -->
+  <div id="group-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="group-modal-title">
+      <header class="modal-header">
+        <h3 id="group-modal-title">إنشاء مجموعة جديدة</h3>
+        <button id="close-group-modal" class="icon-btn">✕</button>
+      </header>
+      <form id="create-group-form" class="modal-body">
+        <label for="group-name-input" class="field-label">اسم المجموعة</label>
+        <input id="group-name-input" type="text" placeholder="مثال: شلة الخرطوم" required maxlength="50" />
+
+        <label for="group-desc-input" class="field-label">وصف المجموعة (اختياري)</label>
+        <input id="group-desc-input" type="text" placeholder="نبذة عن المجموعة..." maxlength="100" />
+
+        <label class="field-label">اختر الأعضاء</label>
+        <div id="group-members-list" class="members-checklist"></div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">إنشاء المجموعة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profile-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="profile-modal-title">
+      <header class="modal-header">
+        <h3 id="profile-modal-title">الملف الشخصي</h3>
+        <button id="close-profile-modal" class="icon-btn">✕</button>
+      </header>
+      <form id="profile-form" class="modal-body">
+        <label for="profile-name-input" class="field-label">الاسم</label>
+        <input id="profile-name-input" type="text" required maxlength="40" />
+
+        <label for="profile-about-input" class="field-label">الحالة (النبذة)</label>
+        <input id="profile-about-input" type="text" maxlength="80" />
+
+        <label for="profile-city-input" class="field-label">المدينة</label>
+        <input id="profile-city-input" type="text" maxlength="40" />
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- WebRTC Call Overlay -->
+  <div id="call-overlay" class="call-overlay" hidden>
+    <div class="call-card">
+      <div class="call-top">
+        <span id="call-type-badge" class="call-badge">مكالمة صوتية</span>
+        <span id="call-status-text" class="call-status">جاري الاتصال...</span>
+      </div>
+
+      <div class="call-media-stage">
+        <video id="remote-video" autoplay playsinline hidden></video>
+        <video id="local-video" autoplay playsinline muted hidden></video>
+        <div id="call-avatar-stage" class="call-avatar-stage">
+          <div id="call-peer-avatar" class="call-peer-avatar">أ</div>
+          <h3 id="call-peer-name">المتصل</h3>
+        </div>
+      </div>
+
+      <div id="incoming-call-controls" class="call-controls" hidden>
+        <button id="accept-call-btn" class="call-btn accept" title="رد">
+          <span>رد</span>
+        </button>
+        <button id="reject-call-btn" class="call-btn reject" title="رفض">
+          <span>رفض</span>
+        </button>
+      </div>
+
+      <div id="active-call-controls" class="call-controls" hidden>
+        <button id="mute-mic-btn" class="call-btn neutral" title="كتم الصوت">كتم</button>
+        <button id="toggle-cam-btn" class="call-btn neutral" title="الكاميرا" hidden>كاميرا</button>
+        <button id="hangup-call-btn" class="call-btn reject" title="إنهاء المكالمة">إنهاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/socket.io.min.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/webrtc.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
