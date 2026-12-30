@@ -3,7 +3,7 @@
   "appName": "مرحب",
   "webDir": "public",
   "server": {
-    "androidScheme": "http",
+    "androidScheme": "https",
     "cleartext": true
   },
   "android": {

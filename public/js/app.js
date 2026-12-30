@@ -6,7 +6,7 @@
 
   const isNative = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   const API_BASE = isNative
-    ? (localStorage.getItem(SERVER_URL_KEY) || 'http://10.0.2.2:3000')
+    ? (localStorage.getItem(SERVER_URL_KEY) || 'https://marhab-sudan-chat.onrender.com')
     : '';
 
   let socket = null;
